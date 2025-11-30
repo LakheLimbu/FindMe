@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Candidate Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body{background:#f5f7fb;color:#222;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;font-size:15px}
+  </style>
+</head>
+<body>
+  <div class="dashboard-wrap">
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-profile">
+        <div class="dashboard-avatar">
+          <img src="{% if user.profile.image and user.profile.image.url %}{{ user.profile.image.url }}{% else %}{% static 'images/avatar-placeholder.svg' %}{% endif %}" alt="Profile">
+        </div>
+        <div>
+          <div class="dashboard-pname">{{ user.get_full_name|default:user.username }}</div>
+          <div class="dashboard-email">{{ user.email }}</div>
+        </div>
+      </div>
+
+      <nav class="dashboard-steps" aria-label="Profile steps">
+        <div class="dashboard-step {% if active_step|default:1 == 1 %}active{% else %}inactive{% endif %}">
+          <div class="dot">1</div>
+          <div class="label">Personal Details</div>
+        </div>
+        <div class="dashboard-step {% if active_step == 2 %}active{% else %}inactive{% endif %}">
+          <div class="dot">2</div>
+          <div class="label">Experience</div>
+        </div>
+        <div class="dashboard-step {% if active_step == 3 %}active{% else %}inactive{% endif %}">
+          <div class="dot">3</div>
+          <div class="label">Education</div>
+        </div>
+        <div class="dashboard-step {% if active_step == 4 %}active{% else %}inactive{% endif %}">
+          <div class="dot">4</div>
+          <div class="label">Additional Info</div>
+        </div>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="dashboard-card">
+        <div class="dashboard-content">
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

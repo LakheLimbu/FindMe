@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Work Experience — Profile Setup{% endblock %}
+
+{% block content %}
+	<section class="profile-step">
+		<h2>Work Experience</h2>
+		<form method="post" action="">
+			{% csrf_token %}
+			{% if form %}
+				{{ form.non_field_errors }}
+				{% for field in form %}
+					<div class="form-row">
+						{{ field.label_tag }}
+						{{ field }}
+						{% if field.errors %}
+							<div class="field-errors">{{ field.errors }}</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			{% else %}
+				<div class="form-row">
+					<label for="id_company">Most recent company</label>
+					<input type="text" id="id_company" name="company" value="">
+				</div>
+
+				<div class="form-row">
+					<label for="id_title">Job title</label>
+					<input type="text" id="id_title" name="title" value="">
+				</div>
+
+				<div class="form-row">
+					<label for="id_years">Years of experience</label>
+					<input type="number" id="id_years" name="years" min="0" value="">
+				</div>
+			{% endif %}
+
+			<button type="submit" class="btn btn-primary">Save and continue</button>
+		</form>
+	</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'users/dashboard_layout.html' %}
+{% block title %}Personal Details - Candidate{% endblock %}
+{% block content %}
+  <h2 class="dashboard-h2">Personal Details</h2>
+  <p class="dashboard-desc">Complete your personal profile so employers can find you.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="grid-column:1/span(2)">
+        <label class="field-label">Full Name</label>
+        <input class="dashboard-input" type="text" name="full_name" value="{{ form.full_name.value|default_if_none:'' }}" placeholder="Full name">
+        {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Middle Name</label>
+        <input class="dashboard-input" type="text" name="middle_name" value="{{ form.middle_name.value|default_if_none:'' }}" placeholder="Middle name">
+        {% if form.middle_name.errors %}<div class="field-error">{{ form.middle_name.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">District</label>
+        <select class="dashboard-select" name="district" id="id_district">
+          <option value="">Choose district</option>
+          {% for d in districts %}
+            <option value="{{ d.id }}" {% if form.district.value|stringformat:'s' == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+        {% if form.district.errors %}<div class="field-error">{{ form.district.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Municipality</label>
+        <select class="dashboard-select" name="municipality" id="id_municipality">
+          <option value="">Choose municipality</option>
+          {% for m in municipalities %}
+            <option value="{{ m.id }}" {% if form.municipality.value|stringformat:'s' == m.id|stringformat:'s' %}selected{% endif %}>{{ m.name }}</option>
+          {% endfor %}
+        </select>
+        {% if form.municipality.errors %}<div class="field-error">{{ form.municipality.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">City / Tole</label>
+        <input class="dashboard-input" type="text" name="city" value="{{ form.city.value|default_if_none:'' }}" placeholder="City or tole">
+        {% if form.city.errors %}<div class="field-error">{{ form.city.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Date of Birth</label>
+        <input class="dashboard-input" type="date" name="dob" value="{{ form.dob.value|default_if_none:'' }}">
+        {% if form.dob.errors %}<div class="field-error">{{ form.dob.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Mobile Number</label>
+        <input class="dashboard-input" type="tel" name="mobile" value="{{ form.mobile.value|default_if_none:'' }}" placeholder="98XXXXXXXX">
+        {% if form.mobile.errors %}<div class="field-error">{{ form.mobile.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">License</label>
+        <select class="dashboard-select" name="license">
+          <option value="">Select</option>
+          <option value="yes" {% if form.license.value == 'yes' %}selected{% endif %}>Yes</option>
+          <option value="no" {% if form.license.value == 'no' %}selected{% endif %}>No</option>
+        </select>
+        {% if form.license.errors %}<div class="field-error">{{ form.license.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Vehicle</label>
+        <select class="dashboard-select" name="vehicle">
+          <option value="">Select</option>
+          <option value="yes" {% if form.vehicle.value == 'yes' %}selected{% endif %}>Yes</option>
+          <option value="no" {% if form.vehicle.value == 'no' %}selected{% endif %}>No</option>
+        </select>
+        {% if form.vehicle.errors %}<div class="field-error">{{ form.vehicle.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Industry</label>
+        <select class="dashboard-select" name="industry">
+          <option value="">Select industry</option>
+          {% for ind in industries %}
+            <option value="{{ ind.id }}" {% if form.industry.value|stringformat:'s' == ind.id|stringformat:'s' %}selected{% endif %}>{{ ind.name }}</option>
+          {% endfor %}
+        </select>
+        {% if form.industry.errors %}<div class="field-error">{{ form.industry.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Job Type</label>
+        <select class="dashboard-select" name="job_type">
+          <option value="">Select job type</option>
+          {% for jt in job_types %}
+            <option value="{{ jt.id }}" {% if form.job_type.value|stringformat:'s' == jt.id|stringformat:'s' %}selected{% endif %}>{{ jt.name }}</option>
+          {% endfor %}
+        </select>
+        {% if form.job_type.errors %}<div class="field-error">{{ form.job_type.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Gender</label>
+        <select class="dashboard-select" name="gender">
+          <option value="">Select</option>
+          <option value="male" {% if form.gender.value == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.gender.value == 'female' %}selected{% endif %}>Female</option>
+          <option value="other" {% if form.gender.value == 'other' %}selected{% endif %}>Other</option>
+        </select>
+        {% if form.gender.errors %}<div class="field-error">{{ form.gender.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Expected Salary</label>
+        <select class="dashboard-select" name="expected_salary">
+          <option value="">Select</option>
+          {% for s in salaries %}
+            <option value="{{ s.id }}" {% if form.expected_salary.value|stringformat:'s' == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+        {% if form.expected_salary.errors %}<div class="field-error">{{ form.expected_salary.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div style="grid-column:1/-1">
+        <label class="field-label">Career Objective</label>
+        <textarea class="dashboard-textarea" name="objective" rows="4">{{ form.objective.value|default_if_none:'' }}</textarea>
+        {% if form.objective.errors %}<div class="field-error">{{ form.objective.errors.as_text }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="dashboard-btn secondary" href="#">Save Draft</a>
+      <button class="dashboard-btn" type="submit">Save & Continue</button>
+    </div>
+  </form>
+
+  <script>
+    // Progressive enhancement: fetch municipalities when district changes
+    document.addEventListener('DOMContentLoaded',function(){
+      const district = document.getElementById('id_district');
+      const municipality = document.getElementById('id_municipality');
+      if(!district || !municipality) return;
+      district.addEventListener('change', function(){
+        const id = this.value; municipality.innerHTML='<option>Loading...</option>'; municipality.disabled=true;
+        fetch(`/api/municipalities/?district_id=${id}`)
+          .then(r=>r.json()).then(data=>{
+            municipality.innerHTML='';
+            const list = data.results || data;
+            municipality.appendChild(new Option('Choose municipality',''));
+            list.forEach(m=> municipality.appendChild(new Option(m.name,m.id)));
+            municipality.disabled=false;
+          }).catch(()=>{ municipality.innerHTML='<option>Failed to load</option>'; municipality.disabled=false; });
+      });
+    });
+  </script>
+
+{% endblock %}

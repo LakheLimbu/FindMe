@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="job-detail">
+  <h2>{{ job.title }}</h2>
+  <p class="meta">{{ job.company }} &middot; {{ job.location }} &middot; {{ job.employment_type }}</p>
+  {% if job.posted_by.github_username %}
+    <p><a class="btn btn-outline" href="{% url 'employer_repos' job.posted_by.github_username %}">View employer GitHub</a></p>
+  {% endif %}
+  <div class="desc">{{ job.description|linebreaks }}</div>
+  {% if request.user.is_authenticated and request.user == job.posted_by %}
+    <p>
+      <a href="/jobs/{{ job.pk }}/edit/" class="btn">Edit</a>
+      <a href="/jobs/{{ job.pk }}/delete/" class="btn btn-danger">Delete</a>
+    </p>
+  {% endif %}
+
+  {% if form %}
+    {% if applied %}
+      <p class="notice">You have applied to this job.</p>
+    {% else %}
+      <h3>Apply for this job</h3>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Submit Application</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p><a href="/login/">Login</a> as a candidate to apply.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FindMe - Find Your Dream Job in Nepal</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/search_jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'css/homepage_legacy.css' %}">
+  <link rel="stylesheet" href="{% static 'css/kumari_cards.css' %}">
+</head>
+<body>
+  <!-- HEADER/NAV -->
+  <header class="site-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="brand">
+        <a href="{% url 'homepage' %}" style="font-size: 24px; font-weight: 700; color: #667eea; text-decoration: none;">
+          💼 FindMe
+        </a>
+      </div>
+      <nav class="main-nav" style="display: flex; gap: 24px;">
+        <a href="{% url 'users:dashboard' %}">Jobs</a>
+        <a href="#">Companies</a>
+        <a href="#">Salary</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'users:profile' %}">Profile</a>
+          <a href="{% url 'users:logout' %}">Logout</a>
+        {% else %}
+          <a href="{% url 'users:login' %}">Login</a>
+          <a href="{% url 'users:register' %}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">Find Your Dream Job in Nepal</h1>
+      <p class="hero-subtitle">Explore thousands of job listings from top companies</p>
+      
+      <form method="get" action="{% url 'users:dashboard' %}" class="search-box">
+        <input type="text" name="keyword" placeholder="Job title, skills..." value="{{ keyword|default:'' }}">
+        <input type="text" name="location" placeholder="City or location..." value="{{ location|default:'' }}">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FEATURED JOBS -->
+  <section class="featured-section">
+    <h2 class="section-title">Featured Jobs</h2>
+    <div class="jobs-grid">
+      {% for job in featured_jobs %}
+        <article class="job-card">
+          <div class="job-card__header">
+            <div class="job-card__logo">{{ job.company|default:"Co"|truncatechars:1 }}</div>
+            <h3 class="job-card__title"><a href="{% url 'jobs:job_detail' pk=job.id %}">{{ job.title }}</a></h3>
+          </div>
+          <p class="job-card__company">{{ job.company }}</p>
+          <div class="job-card__meta">
+            <span class="meta-item">📍 {{ job.location|default:"Nepal" }}</span>
+            <span class="meta-item">⏳ {{ job.posted_date|timesince|default:"Recently" }} ago</span>
+          </div>
+          <div class="job-card__tags">
+            {% if job.job_type %}<span class="job-card__tag">{{ job.job_type }}</span>{% endif %}
+            {% if job.skills %}<span class="job-card__tag">{{ job.skills|truncatechars:20 }}</span>{% endif %}
+          </div>
+          <div class="job-card__side">
+            {% if job.salary %}
+              <div class="job-card__salary">Rs. {{ job.salary }}</div>
+            {% else %}
+              <div class="job-card__salary">Negotiable</div>
+            {% endif %}
+            <a href="{% url 'jobs:job_detail' pk=job.id %}" class="job-card__apply">Apply</a>
+          </div>
+        </article>
+      {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: #999;">No featured jobs available</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- EXPLORE SECTION -->
+  <section class="explore-section">
+    <div class="explore-content">
+      <h2 class="section-title">Explore Jobs</h2>
+      <div class="explore-grid">
+        <div class="explore-card">
+          <div class="explore-icon">💼</div>
+          <h3 class="explore-title">All Jobs</h3>
+          <p class="explore-count">{{ total_jobs|default:"5000+" }} openings</p>
+        </div>
+        <div class="explore-card">
+          <div class="explore-icon">📍</div>
+          <h3 class="explore-title">By Location</h3>
+          <p class="explore-count">{{ cities|default:"50+" }} cities</p>
+        </div>
+        <div class="explore-card">
+          <div class="explore-icon">📊</div>
+          <h3 class="explore-title">By Level</h3>
+          <p class="explore-count">Entry, Mid, Senior</p>
+        </div>
+        <div class="explore-card">
+          <div class="explore-icon">🏢</div>
+          <h3 class="explore-title">By Company</h3>
+          <p class="explore-count">{{ companies|default:"1000+" }} companies</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSPAPER JOBS SECTION -->
+  <section class="newspaper-section">
+    <h2 class="section-title">Latest From News</h2>
+    <div class="newspaper-grid">
+      {% for job in newspaper_jobs %}
+        <div class="newspaper-job">
+          <h3 class="newspaper-title">{{ job.title }}</h3>
+          <p class="newspaper-meta">
+            <strong>{{ job.company }}</strong> • {{ job.location|default:"Nepal" }}
+          </p>
+          <p style="color: #666; font-size: 13px; margin: 8px 0;">{{ job.description|truncatewords:20 }}</p>
+          <p class="newspaper-source">Source: {{ job.source|default:"FindMe" }}</p>
+        </div>
+      {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: #999;">No recent jobs</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>About FindMe</h4>
+        <a href="#">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">Press</a>
+        <a href="#">Careers</a>
+      </div>
+      <div class="footer-section">
+        <h4>For Job Seekers</h4>
+        <a href="#">Browse Jobs</a>
+        <a href="#">Browse Companies</a>
+        <a href="#">Salary Guide</a>
+        <a href="#">Career Advice</a>
+      </div>
+      <div class="footer-section">
+        <h4>For Employers</h4>
+        <a href="#">Post a Job</a>
+        <a href="#">Pricing</a>
+        <a href="#">Employers</a>
+        <a href="#">Solutions</a>
+      </div>
+      <div class="footer-section">
+        <h4>Connect With Us</h4>
+        <div class="social-links">
+          <a href="#">f</a>
+          <a href="#">𝕏</a>
+          <a href="#">in</a>
+          <a href="#">📷</a>
+        </div>
+        <p style="margin-top: 20px; font-size: 13px;">
+          <strong>Contact:</strong><br>
+          Email: info@findme.com<br>
+          Phone: +977 1 4123456
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 FindMe Nepal. All rights reserved. | 
+        <a href="#" style="color: #667eea;">Privacy Policy</a> | 
+        <a href="#" style="color: #667eea;">Terms of Service</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <h2 class="hero-title">GitHub profile: {{ username }}</h2>
+    <a class="btn btn-outline" href="https://github.com/{{ username }}" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+  </div>
+
+  {% if error %}
+    <div class="card">
+      <p class="muted">Error fetching GitHub data: {{ error }}</p>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>Repositories</h3>
+    {% if repos %}
+      <ul class="cards" style="list-style:none;padding:0;margin:0;">
+        {% for r in repos %}
+          <li class="card" style="margin-bottom:8px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <div>
+                <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><strong>{{ r.name }}</strong></a>
+                {% if r.description %}
+                  <div class="muted" style="margin-top:6px;">{{ r.description }}</div>
+                {% endif %}
+                <div class="meta" style="margin-top:8px;">{{ r.language }} · ⭐ {{ r.stargazers_count }} · Forks: {{ r.forks_count }}</div>
+              </div>
+              <div class="muted" style="text-align:right;min-width:120px;">
+                Updated: {{ r.updated_at|date:"Y-m-d H:i" }}
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No public repositories found.</p>
+    {% endif %}
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <h3>Recent activity</h3>
+    {% if activity %}
+      <ul style="list-style:none;padding:0;margin:0;">
+        {% for e in activity %}
+          <li class="small-card" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <div>
+                <strong>{{ e.type }}</strong>
+                {% if e.repo %} on <em>{{ e.repo }}</em>{% endif %}
+                <div class="muted" style="margin-top:6px;">{{ e.payload|truncatechars:200 }}</div>
+              </div>
+              <div class="muted" style="text-align:right;min-width:140px;">{{ e.created_at|date:"Y-m-d H:i" }}</div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No recent public activity available.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <h1>Import Municipalities (CSV)</h1>
+  <p>Upload a CSV file with two columns per row: <strong>district,municipality</strong>.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <table>
+      <tr>
+        <th>CSV file</th>
+        <td><input type="file" name="csv_file" accept=".csv,text/csv"></td>
+      </tr>
+      <tr>
+        <th>Create missing districts</th>
+        <td><input type="checkbox" name="create_districts"></td>
+      </tr>
+      <tr>
+        <th>Delimiter</th>
+        <td><input type="text" name="delimiter" value="," size="1"></td>
+      </tr>
+    </table>
+    <p><button type="submit" class="default">Import</button> <a href="..">Cancel</a></p>
+  </form>
+
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Posted Jobs</h2>
+
+<div class="job-list">
+    {% for job in jobs %}
+    <div class="job-card">
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.company }}</p>
+        <p><strong>Location:</strong> {{ job.location }}</p>
+        <p><strong>Salary:</strong> {{ job.salary }}</p>
+
+        <a href="{% url 'jobs:job_detail' job.pk %}" class="btn">View</a>
+        <a href="{% url 'jobs:job_edit' job.pk %}" class="btn btn-edit">Edit</a>
+        <a href="{% url 'jobs:job_delete' job.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+    {% empty %}
+    <p>You have not posted any jobs yet.</p>
+    {% endfor %}
+</div>
+
+<a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post New Job</a>
+{% endblock %}

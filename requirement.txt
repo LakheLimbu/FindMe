@@ -1,0 +1,22 @@
+# Django & Core Framework
+Django==4.2.13
+python-decouple==3.8
+
+# Authentication & Social Login (GitHub OAuth)
+social-auth-app-django==5.4.0
+
+# REST API
+djangorestframework==3.14.0
+django-filter==23.5
+
+# Job Queue & Caching
+celery==5.3.4
+redis==5.0.1
+django-celery-beat==2.5.0
+
+# GitHub Integration
+PyGithub==2.1.1
+requests==2.31.0
+
+# Environment Configuration
+python-dotenv==1.0.0

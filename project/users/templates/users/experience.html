@@ -1,0 +1,36 @@
+{% extends 'users/dashboard_layout.html' %}
+{% block title %}Experience - Candidate{% endblock %}
+{% block content %}
+  <h2 class="dashboard-h2">Experience</h2>
+  <p class="dashboard-desc">Add your work history to showcase your experience.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+      <div>
+        <label class="field-label">Job Title</label>
+        <input class="dashboard-input" type="text" name="title" value="{{ form.title.value|default_if_none:'' }}">
+        {% if form.title.errors %}<div class="field-error">{{ form.title.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Company</label>
+        <input class="dashboard-input" type="text" name="company" value="{{ form.company.value|default_if_none:'' }}">
+        {% if form.company.errors %}<div class="field-error">{{ form.company.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div>
+        <label class="field-label">Years</label>
+        <input class="dashboard-input" type="number" name="years" min="0" value="{{ form.years.value|default_if_none:'' }}">
+        {% if form.years.errors %}<div class="field-error">{{ form.years.errors.as_text }}</div>{% endif %}
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <a class="dashboard-btn secondary" href="#">Back</a>
+      <button class="dashboard-btn" type="submit">Save & Continue</button>
+    </div>
+  </form>
+
+{% endblock %}

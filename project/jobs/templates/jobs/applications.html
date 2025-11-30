@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Applications</h2>
+{% if applications %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Job</th>
+        <th>Candidate</th>
+        <th>Cover Letter</th>
+        <th>CV</th>
+        <th>Applied At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+        <tr>
+          <td><a href="{% url 'jobs:job_detail' pk=app.job.pk %}">{{ app.job.title }}</a></td>
+          <td>{{ app.candidate.get_full_name|default:app.candidate.email }}</td>
+          <td>{{ app.cover_letter|default:"-" }}</td>
+          <td>
+            {% if app.cv %}
+              <a href="{{ app.cv.url }}">Download</a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ app.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No applications found.</p>
+{% endif %}
+{% endblock %}

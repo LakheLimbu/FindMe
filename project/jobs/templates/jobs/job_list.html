@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="search-row">
+  <form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="Keyword or title" value="{{ q }}">
+    <input type="text" name="location" placeholder="Location" value="{{ location }}">
+    <select name="job_type">
+      <option value="">Any type</option>
+      <option value="full-time" {% if job_type == 'full-time' %}selected{% endif %}>Full Time</option>
+      <option value="part-time" {% if job_type == 'part-time' %}selected{% endif %}>Part Time</option>
+      <option value="contract" {% if job_type == 'contract' %}selected{% endif %}>Contract</option>
+      <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship</option>
+    </select>
+    <select name="experience">
+      <option value="">Any experience</option>
+      <option value="fresher" {% if experience == 'fresher' %}selected{% endif %}>Fresher</option>
+      <option value="junior" {% if experience == 'junior' %}selected{% endif %}>Junior</option>
+      <option value="mid" {% if experience == 'mid' %}selected{% endif %}>Mid Level</option>
+      <option value="senior" {% if experience == 'senior' %}selected{% endif %}>Senior</option>
+    </select>
+    <input type="number" name="min_salary" placeholder="Min salary" value="{{ min_salary }}">
+    <input type="number" name="max_salary" placeholder="Max salary" value="{{ max_salary }}">
+    <input type="text" name="skills" placeholder="Skills (comma-separated)" value="{{ skills }}">
+    <button type="submit" class="btn">Search</button>
+  </form>
+  {% if request.user.is_authenticated and request.user.role == 'employer' %}
+    <a href="/jobs/create/" class="btn">Post a Job</a>
+  {% endif %}
+</div>
+
+<div class="cards">
+  {% for job in jobs %}
+    <div class="card">
+      <h3><a href="/jobs/{{ job.pk }}/">{{ job.title }}</a></h3>
+      <p class="meta">{{ job.company }} &middot; {{ job.location }} &middot; {{ job.employment_type }}{% if job.experience_level %} &middot; {{ job.experience_level }}{% endif %}</p>
+      <p>{{ job.description|truncatechars:200 }}</p>
+      {% if job.salary_min or job.salary_max %}
+        <p class="muted">Salary:
+          {% if job.salary_min %}{{ job.salary_min }}{% endif %}
+          {% if job.salary_min and job.salary_max %} - {% endif %}
+          {% if job.salary_max %}{{ job.salary_max }}{% endif %}
+        </p>
+      {% elif job.salary %}
+        <p class="muted">Salary: {{ job.salary }}</p>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No jobs found.</p>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if jobs.has_previous %}
+    <a href="?page={{ jobs.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn">Prev</a>
+  {% endif %}
+  <span>Page {{ jobs.number }} of {{ jobs.paginator.num_pages }}</span>
+  {% if jobs.has_next %}
+    <a href="?page={{ jobs.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn">Next</a>
+  {% endif %}
+</div>
+{% endblock %}

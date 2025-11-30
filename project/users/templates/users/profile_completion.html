@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile Completion - FindMe{% endblock %}
+
+{% block content %}
+<style>
+    .completion-page-wrapper {
+        max-width: 600px;
+        margin: 60px auto;
+        padding: 20px;
+    }
+    
+    .completion-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(8, 35, 85, 0.08);
+        padding: 40px;
+    }
+    
+    .completion-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .completion-header h1 {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+    }
+    
+    .completion-header p {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+    }
+    
+    .progress-section {
+        margin-bottom: 40px;
+    }
+    
+    .progress-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 12px;
+        background: #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        width: var(--completion-percent, 0);
+    }
+    
+    .progress-percentage {
+        font-size: 32px;
+        font-weight: 800;
+        color: #667eea;
+    }
+    
+    .completion-items {
+        display: grid;
+        gap: 16px;
+    }
+    
+    .completion-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        background: #f9fafb;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        transition: all 0.2s ease;
+    }
+    
+    .completion-item:hover {
+        background: #f0f5ff;
+        border-color: #d4e5f7;
+    }
+    
+    .completion-item.done {
+        background: #f0fdf4;
+        border-color: #d1e7dd;
+    }
+    
+    .completion-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        font-weight: 700;
+    }
+    
+    .completion-item.done .completion-icon {
+        background: #d1e7dd;
+        color: #155724;
+    }
+    
+    .completion-item.pending .completion-icon {
+        background: #e5e7eb;
+        color: #6b7280;
+    }
+    
+    .completion-content {
+        flex-grow: 1;
+    }
+    
+    .completion-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 2px;
+    }
+    
+    .completion-desc {
+        font-size: 12px;
+        color: #666;
+        margin: 0;
+    }
+    
+    .completion-action {
+        font-size: 12px;
+        margin-top: 4px;
+    }
+    
+    .completion-action a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+    
+    .completion-action a:hover {
+        color: #764ba2;
+    }
+    
+    .completion-tips {
+        margin-top: 40px;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-left: 4px solid #667eea;
+        border-radius: 8px;
+    }
+    
+    .completion-tips h3 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #667eea;
+        margin: 0 0 8px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .completion-tips p {
+        font-size: 13px;
+        color: #666;
+        margin: 0;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="completion-page-wrapper">
+    <div class="completion-card">
+        <div class="completion-header">
+            <h1>Your Profile Strength</h1>
+            <p>Complete your profile to increase visibility to employers</p>
+        </div>
+        
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Overall Progress</span>
+                <span class="progress-percentage">{{ user.get_profile_completion_percentage }}%</span>
+            </div>
+            <div class="progress-bar" style="--completion-percent: {{ user.get_profile_completion_percentage }}%">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+        
+        <div class="completion-items">
+            {% with details=user.get_profile_completion_details %}
+            
+            <!-- Email Verification -->
+            <div class="completion-item {% if details.email_verified %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.email_verified %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Email Verified</div>
+                    <p class="completion-desc">{% if details.email_verified %}Your email has been verified{% else %}Verify your email address to ensure account security{% endif %}</p>
+                    {% if not details.email_verified %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:resend_verification' %}">Send verification email</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Full Name -->
+            <div class="completion-item {% if details.full_name %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.full_name %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Full Name</div>
+                    <p class="completion-desc">{% if details.full_name %}Added: {{ user.full_name }}{% else %}Add your full name to your profile{% endif %}</p>
+                    {% if not details.full_name %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:setup' %}">Complete profile</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Personal Information -->
+            <div class="completion-item {% if details.profile_info %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.profile_info %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Personal Information</div>
+                    <p class="completion-desc">{% if details.profile_info %}Your personal details are complete{% else %}Add your phone, date of birth, gender, and city{% endif %}</p>
+                    {% if not details.profile_info %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:setup' %}">Add details</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Experience -->
+            <div class="completion-item {% if details.experience %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.experience %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Work Experience</div>
+                    <p class="completion-desc">{% if details.experience %}You have added work experience{% else %}Highlight your professional background and achievements{% endif %}</p>
+                    {% if not details.experience %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:setup' %}">Add experience</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Education -->
+            <div class="completion-item {% if details.education %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.education %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Education</div>
+                    <p class="completion-desc">{% if details.education %}Your education details are added{% else %}Share your educational qualifications and achievements{% endif %}</p>
+                    {% if not details.education %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:setup' %}">Add education</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Skills & Bio -->
+            <div class="completion-item {% if details.skills %}done{% else %}pending{% endif %}">
+                <div class="completion-icon">{% if details.skills %}✓{% else %}→{% endif %}</div>
+                <div class="completion-content">
+                    <div class="completion-title">Skills & Bio</div>
+                    <p class="completion-desc">{% if details.skills %}You have added your skills and professional bio{% else %}Share your key skills and professional summary{% endif %}</p>
+                    {% if not details.skills %}
+                    <div class="completion-action">
+                        <a href="{% url 'users:setup' %}">Add skills</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% endwith %}
+        </div>
+        
+        <div class="completion-tips">
+            <h3>💡 Pro Tip</h3>
+            <p>Candidates with complete profiles are <strong>5x more likely</strong> to get hired! Keep your profile updated with the latest information to attract more opportunities.</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

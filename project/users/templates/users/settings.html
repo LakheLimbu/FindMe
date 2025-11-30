@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .settings-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-card {
+    max-width: 600px;
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+
+  .settings-card h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: #222;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .input-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .input-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .input-control::placeholder {
+    color: #999;
+  }
+
+  .form-errors {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background-color: #fee;
+    border: 1px solid #fcc;
+    border-radius: 6px;
+    color: #d32f2f;
+    font-size: 13px;
+  }
+
+  .form-errors ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .form-errors li {
+    margin: 4px 0;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .settings-btn {
+    flex: 1;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-secondary {
+    background: #f0f0f0;
+    color: #333;
+  }
+
+  .btn-secondary:hover {
+    background: #e0e0e0;
+  }
+
+  .btn-danger {
+    background: #d32f2f;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #b71c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(211, 47, 47, 0.4);
+  }
+
+  .danger-zone {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 2px solid #f0f0f0;
+  }
+
+  .danger-zone h3 {
+    color: #d32f2f;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .danger-zone p {
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .delete-btn-group {
+    display: flex;
+    gap: 12px;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-box h3 {
+    color: #d32f2f;
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+
+  .modal-box p {
+    color: #666;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .modal-buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .modal-buttons .btn-confirm {
+    background: #d32f2f;
+    color: white;
+  }
+
+  .modal-buttons .btn-confirm:hover {
+    background: #b71c1c;
+  }
+
+  .modal-buttons .btn-cancel {
+    background: #f0f0f0;
+    color: #333;
+  }
+
+  .modal-buttons .btn-cancel:hover {
+    background: #e0e0e0;
+  }
+
+  .messages {
+    margin-bottom: 24px;
+  }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .alert-success {
+    background-color: #f0f9ff;
+    border: 1px solid #b0e0ff;
+    color: #0056b3;
+  }
+
+  .alert-danger {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    color: #d32f2f;
+  }
+
+  @media (max-width: 600px) {
+    .settings-card {
+      padding: 24px;
+      margin: 20px;
+    }
+
+    .settings-card h2 {
+      font-size: 20px;
+    }
+
+    .button-group {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="settings-container">
+  <div class="settings-card">
+    <h2>Account Settings</h2>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}
+        <div class="form-errors">
+          {{ form.full_name.errors }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+        <div class="form-errors">
+          {{ form.email.errors }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Non-field errors -->
+      {% if form.non_field_errors %}
+      <div class="form-errors">
+        {{ form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button type="submit" class="settings-btn btn-primary">Save Changes</button>
+        <a href="{% url 'users:dashboard' %}" class="settings-btn btn-secondary" style="text-decoration: none; text-align: center;">Cancel</a>
+      </div>
+    </form>
+
+    <!-- Danger Zone: Delete Account -->
+    <div class="danger-zone">
+      <h3>⚠️ Danger Zone</h3>
+      <p>Delete your account permanently. This action cannot be undone and all your data will be lost.</p>
+      <div class="delete-btn-group">
+        <button type="button" class="settings-btn btn-danger" id="deleteBtn">Delete Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Account Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <h3>Delete Account?</h3>
+    <p>Are you sure you want to delete your account? This action is permanent and cannot be reversed. All your data will be lost.</p>
+    <div class="modal-buttons">
+      <button type="button" class="btn-cancel" id="cancelDeleteBtn">Cancel</button>
+      <form method="post" action="{% url 'users:delete_account' %}" style="flex: 1;">
+        {% csrf_token %}
+        <button type="submit" class="btn-confirm" style="width: 100%;">Yes, Delete My Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deleteBtn = document.getElementById('deleteBtn');
+  const deleteModal = document.getElementById('deleteModal');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+
+  deleteBtn.addEventListener('click', () => {
+    deleteModal.classList.add('active');
+  });
+
+  cancelDeleteBtn.addEventListener('click', () => {
+    deleteModal.classList.remove('active');
+  });
+
+  deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) {
+      deleteModal.classList.remove('active');
+    }
+  });
+</script>
+
+{% endblock %}

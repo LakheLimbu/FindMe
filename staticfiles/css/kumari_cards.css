@@ -1,0 +1,246 @@
+:root{
+  --kj-bg: #F7F9FC;
+  --kj-card: #ffffff;
+  --kj-accent-start: #6D28D9;
+  --kj-accent-end: #2563EB;
+  --kj-accent-strong: #1D4ED8;
+  --kj-primary: #667eea;
+  --kj-muted: #6B7280;
+  --kj-dark: #0f172a;
+  --kj-radius: 12px;
+  --kj-shadow: 0 8px 24px rgba(11,22,50,0.06);
+  --kj-shadow-hover: 0 16px 40px rgba(11,22,50,0.10);
+  --kj-transition: 200ms cubic-bezier(.2,.9,.3,1);
+  --kj-font-sans: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== JOB CARD CONTAINER ===== */
+.job-card{
+  display:grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas:
+    "header   side"
+    "company  side"
+    "meta     side"
+    "tags     side";
+  gap: 8px 16px;
+  align-items:start;
+  background: var(--kj-card);
+  border-radius: var(--kj-radius);
+  padding: 18px;
+  box-shadow: var(--kj-shadow);
+  transition: all var(--kj-transition);
+  font-family: var(--kj-font-sans);
+  box-sizing:border-box;
+}
+
+.job-card:hover{
+  transform: translateY(-3px);
+  box-shadow: var(--kj-shadow-hover);
+}
+
+/* ===== LEFT COLUMN: HEADER + CONTENT ===== */
+
+/* Header: Logo + Title */
+.job-card__header{
+  grid-area: header;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+
+.job-card__logo{
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background: linear-gradient(135deg, var(--kj-accent-start), var(--kj-accent-end));
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 50px;
+  color:#fff;
+  font-weight:700;
+  font-size:17px;
+}
+
+.job-card__title{
+  font-size:17px;
+  font-weight:700;
+  color: var(--kj-dark);
+  margin:0;
+  line-height:1.3;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Company name */
+.job-card__company{
+  grid-area: company;
+  font-size:14px;
+  font-weight:500;
+  color:var(--kj-muted);
+  margin:0 0 0 62px;
+}
+
+/* Meta info (location, posted date) */
+.job-card__meta{
+  grid-area: meta;
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  color:var(--kj-muted);
+  font-size:13px;
+  margin:2px 0 0 62px;
+}
+
+.job-card__meta .meta-item{
+  display:inline-flex;
+  gap:6px;
+  align-items:center;
+}
+
+/* Tags / Job type pills */
+.job-card__tags{
+  grid-area: tags;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:4px 0 0 62px;
+}
+
+.job-card__tag{
+  background: linear-gradient(135deg, rgba(102,126,234,0.10), rgba(38,130,246,0.08));
+  color: #2d3748;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* ===== RIGHT COLUMN: SALARY + BUTTON ===== */
+.job-card__side{
+  grid-area: side;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-end;
+  gap:12px;
+  width:140px;
+  text-align:right;
+}
+
+.job-card__salary{
+  font-weight:700;
+  color: var(--kj-accent-strong);
+  font-size:15px;
+  line-height:1.3;
+  word-break:break-word;
+  word-wrap:break-word;
+  max-width:140px;
+  text-align:right;
+}
+
+.job-card__apply{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:9px 16px;
+  border-radius:8px;
+  background: linear-gradient(180deg, var(--kj-primary), var(--kj-accent-strong));
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:14px;
+  box-shadow: 0 6px 16px rgba(102,126,234,0.20);
+  transition: all var(--kj-transition);
+  white-space:nowrap;
+}
+
+.job-card__apply:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(102,126,234,0.26);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:768px){
+  .job-card{
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "company"
+      "meta"
+      "tags"
+      "side";
+    gap:10px;
+    padding:14px;
+  }
+
+  .job-card__company,
+  .job-card__meta,
+  .job-card__tags{
+    margin-left:0 !important;
+  }
+
+  .job-card__side{
+    width:100%;
+    flex-direction:row;
+    justify-content:space-between;
+    align-items:center;
+    text-align:left;
+    padding-top:8px;
+    border-top:1px solid #f0f0f0;
+  }
+
+  .job-card__salary{
+    text-align:left;
+  }
+
+  .job-card__apply{
+    padding:8px 14px;
+    font-size:13px;
+  }
+}
+
+@media (max-width:480px){
+  .job-card{
+    padding:12px;
+    gap:8px;
+  }
+
+  .job-card__logo{
+    width:44px;
+    height:44px;
+    font-size:15px;
+  }
+
+  .job-card__title{
+    font-size:15px;
+  }
+
+  .job-card__company{
+    font-size:13px;
+  }
+
+  .job-card__meta{
+    font-size:12px;
+    gap:12px;
+  }
+
+  .job-card__tag{
+    font-size:11px;
+    padding:5px 10px;
+  }
+
+  .job-card__salary{
+    font-size:14px;
+  }
+
+  .job-card__apply{
+    padding:7px 12px;
+    font-size:12px;
+  }
+}

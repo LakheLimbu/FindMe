@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* Keep styles local to this template for now */
+    body { margin:0; font-family: Arial, sans-serif; background:#f8f9fb }
+    .wrapper { display:flex; width:100%; padding:20px; box-sizing:border-box }
+    .sidebar { width:280px; background:#fff; padding:30px; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,0.15) }
+    .profile { text-align:center; margin-bottom:40px }
+    .profile img { width:110px; height:110px; border-radius:50%; border:4px solid #0d6efd }
+    .step { margin-bottom:25px; display:flex; align-items:center; gap:15px }
+    .step-circle { width:34px; height:34px; background:#ccc; border-radius:50%; display:flex; justify-content:center; align-items:center; color:#fff; font-weight:bold }
+    .active { background:#0d6efd !important }
+    .main { flex-grow:1; margin-left:30px; background:#fff; padding:35px; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,0.15) }
+    h1 { margin-top:0; font-size:32px }
+    .subtitle { font-size:16px; color:#444; margin-bottom:25px }
+    .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px }
+    label { font-size:14px; font-weight:bold; display:block; margin-bottom:6px }
+    input, select, textarea { width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px }
+    textarea { height:80px }
+    .submit-btn { margin-top:25px; padding:12px 18px; font-size:16px; background:#0d6efd; color:white; border:none; border-radius:6px; cursor:pointer }
+    .submit-btn:hover { background:#095ac2 }
+    .spinner { display:inline-block; width:14px; height:14px; border:2px solid #ddd; border-top-color:#0d6efd; border-radius:50%; animation: spin 1s linear infinite; vertical-align:middle; margin-left:8px }
+    @keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+    .spinner.hidden { display:none }
+    select[disabled] { opacity:0.6; transition: opacity 200ms ease; }
+    .toast { display:none; position:fixed; right:20px; bottom:20px; background:#333; color:#fff; padding:10px 14px; border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,0.2); }
+    .toast.show { display:block; animation: toast-in 250ms ease; }
+    @keyframes toast-in { from { transform: translateY(10px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+    
+    /* Profile Completion Tracker */
+    .completion-tracker { margin-bottom: 30px; padding: 16px; background: #f0f7ff; border-radius: 10px; border: 1px solid #d4e5f7; }
+    .completion-tracker-title { font-size: 12px; font-weight: 700; color: #333; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .completion-tracker-bar-wrapper { display: flex; align-items: center; gap: 10px; }
+    .completion-tracker-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .completion-tracker-bar-fill { height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease; width: var(--completion-width, 0); }
+    .completion-tracker-percentage { font-weight: 700; color: #667eea; font-size: 14px; min-width: 35px; }
+    .completion-tracker-details { margin-top: 10px; font-size: 11px; color: #666; line-height: 1.5; display: grid; gap: 4px; }
+    .completion-tracker-item { display: flex; align-items: center; gap: 6px; }
+    .completion-tracker-item-done { color: #10b981; }
+    .completion-tracker-item-pending { color: #d1d5db; }
+</style>
+
+<div class="wrapper">
+
+    <div class="sidebar">
+        <div class="profile">
+            <img src="{{ STATIC_URL }}images/avatar-placeholder.svg" alt="Profile" onerror="this.src='https://via.placeholder.com/110'">
+            <p><strong>Complete Profile</strong></p>
+            <p style="margin:0; color:#666; font-size:14px">{% if user.full_name %}{{ user.full_name }}{% else %}{{ user.email }}{% endif %}</p>
+        </div>
+
+        <!-- Profile Completion Tracker -->
+        <div class="completion-tracker" style="--completion-width: {{ user.get_profile_completion_percentage }}%">
+            <div class="completion-tracker-title">Profile Strength</div>
+            <div class="completion-tracker-bar-wrapper">
+                <div class="completion-tracker-bar">
+                    <div class="completion-tracker-bar-fill"></div>
+                </div>
+                <div class="completion-tracker-percentage">{{ user.get_profile_completion_percentage }}%</div>
+            </div>
+            <div class="completion-tracker-details">
+                {% with details=user.get_profile_completion_details %}
+                <div class="completion-tracker-item">
+                    {% if details.email_verified %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Email Verified</span>
+                </div>
+                <div class="completion-tracker-item">
+                    {% if details.full_name %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Full Name</span>
+                </div>
+                <div class="completion-tracker-item">
+                    {% if details.profile_info %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Personal Info</span>
+                </div>
+                <div class="completion-tracker-item">
+                    {% if details.experience %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Experience</span>
+                </div>
+                <div class="completion-tracker-item">
+                    {% if details.education %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Education</span>
+                </div>
+                <div class="completion-tracker-item">
+                    {% if details.skills %}<span class="completion-tracker-item-done">✓</span>{% else %}<span class="completion-tracker-item-pending">○</span>{% endif %}
+                    <span>Skills & Bio</span>
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <h1>Welcome to FindMe!</h1>
+        <p class="subtitle">Add your personal details to complete your profile.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="" novalidate onsubmit="return validateSalary();">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                                <div>
+                                        {{ form.full_name.label_tag }}
+                                        {{ form.full_name }}
+                                        {% if form.full_name.errors %}
+                                            <div class="field-errors">{{ form.full_name.errors|striptags }}</div>
+                                        {% endif %}
+                                </div>
+
+                                <div>
+                                    {{ form.district.label_tag }}
+                                        {{ form.district }}
+                                        <span id="district-spinner" class="spinner hidden" aria-hidden="true"></span>
+                                        {% if form.district.errors %}
+                                            <div class="field-errors">{{ form.district.errors|striptags }}</div>
+                                        {% endif %}
+                                </div>
+
+                                <div>
+                                        {{ form.city.label_tag }}
+                                        {{ form.city }}
+                                        {% if form.city.errors %}
+                                            <div class="field-errors">{{ form.city.errors|striptags }}</div>
+                                        {% endif %}
+                                </div>
+
+                                <div>
+                                        <label>Date of Birth</label>
+                                        <input type="date" name="dob" value="{{ user.profile.dob|default_if_none:''|date:'Y-m-d' }}">
+                                </div>
+
+                                <div>
+                                        {{ form.mobile.label_tag }}
+                                        {{ form.mobile }}
+                                        {% if form.mobile.errors %}
+                                            <div class="field-errors">{{ form.mobile.errors|striptags }}</div>
+                                        {% endif %}
+                                </div>
+
+                <div>
+                    <label>Own Vehicle</label>
+                    <select name="vehicle">
+                        <option value="">-- Select --</option>
+                        <option value="yes" {% if user.profile.vehicle == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if user.profile.vehicle == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div>
+                    {{ form.industry.label_tag }}
+                    {{ form.industry }}
+                    {% if form.industry.errors %}
+                      <div class="field-errors">{{ form.industry.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {{ form.job_type.label_tag }}
+                    {{ form.job_type }}
+                    {% if form.job_type.errors %}
+                      <div class="field-errors">{{ form.job_type.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">-- Select --</option>
+                        <option value="male" {% if user.profile.gender == 'male' %}selected{% endif %}>Male</option>
+                        <option value="female" {% if user.profile.gender == 'female' %}selected{% endif %}>Female</option>
+                        <option value="other" {% if user.profile.gender == 'other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Expected Salary</label>
+                    <input type="number" name="expected_salary" min="0" step="1000" value="{{ user.profile.expected_salary|default_if_none:'' }}" placeholder="e.g., 50000" onchange="if(this.value<0)this.value=0;" id="salary_input">
+                    <div id="salary_error" style="color:red;font-size:12px;margin-top:4px;display:none;"></div>
+                </div>
+
+                                <div style="grid-column: span 3;">
+                                        {{ form.objective.label_tag }}
+                                        {{ form.objective }}
+                                        {% if form.objective.errors %}
+                                            <div class="field-errors">{{ form.objective.errors|striptags }}</div>
+                                        {% endif %}
+                                </div>
+
+            </div>
+
+                                <script>
+                                // Validate salary is not negative
+                                function validateSalary(){
+                                    const salaryInput = document.querySelector('input[name="expected_salary"]');
+                                    const errorDiv = document.getElementById('salary_error');
+                                    if(salaryInput && salaryInput.value && parseFloat(salaryInput.value) < 0){
+                                        errorDiv.textContent = '❌ Salary cannot be negative. Please enter a valid amount.';
+                                        errorDiv.style.display = 'block';
+                                        salaryInput.focus();
+                                        salaryInput.value = 0;
+                                        return false;
+                                    }
+                                    errorDiv.style.display = 'none';
+                                    return true;
+                                }
+
+                                // AJAX to load municipalities for selected district
+                                document.addEventListener('DOMContentLoaded', function(){
+                                    const districtSelect = document.querySelector('select[name="district"]');
+                                    const muniSelect = document.querySelector('select[name="municipality"]');
+                                    const districtSpinner = document.getElementById('district-spinner');
+                                    let toast = document.getElementById('municipality-toast');
+                                    if (!toast) {
+                                        toast = document.createElement('div'); toast.id = 'municipality-toast'; toast.className = 'toast'; document.body.appendChild(toast);
+                                    }
+                                    if (!districtSelect || !muniSelect) return;
+
+                                    const apiUrl = "{% url 'users:api_municipalities' %}";
+
+                                    districtSelect.addEventListener('change', function(){
+                                        const districtId = this.value;
+                                        // clear municipality and show placeholder
+                                        muniSelect.innerHTML = '<option value="">-- select municipality --</option>';
+                                        if (!districtId) return;
+                                        // show loading state
+                                        muniSelect.disabled = true;
+                                        const loadingOpt = document.createElement('option');
+                                        loadingOpt.value = '';
+                                        loadingOpt.textContent = 'Loading...';
+                                        muniSelect.appendChild(loadingOpt);
+                                        // show persistent spinner
+                                        if (districtSpinner) districtSpinner.classList.remove('hidden');
+                                        fetch(`${apiUrl}?district_id=${districtId}`)
+                                            .then(r => r.json())
+                                            .then(data => {
+                                                // remove loading option(s)
+                                                for (let i = muniSelect.options.length - 1; i >= 0; i--) {
+                                                    if (muniSelect.options[i].text === 'Loading...') muniSelect.remove(i);
+                                                }
+                                                if (!data || !data.results) return;
+                                                for (const m of data.results) {
+                                                    const opt = document.createElement('option');
+                                                    opt.value = m.id;
+                                                    opt.textContent = m.name;
+                                                    muniSelect.appendChild(opt);
+                                                }
+                                                // if a municipality was pre-selected on the form, select it
+                                                const preselected = muniSelect.getAttribute('data-selected');
+                                                if (preselected) {
+                                                    for (const opt of muniSelect.options) {
+                                                        if (opt.value === preselected) {
+                                                            opt.selected = true;
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                            }).catch((e)=>{ console.error('Municipalities fetch failed', e); if (toast) { toast.textContent = 'Failed to load municipalities'; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3000); } }).finally(() => {
+                                                // remove spinner and re-enable select
+                                                if (districtSpinner) districtSpinner.classList.add('hidden');
+                                                muniSelect.disabled = false;
+                                            });
+                                    });
+
+                                    // On load: if a district is already selected but municipality options are empty,
+                                    // fetch municipalities and select the saved municipality.
+                                    (function initialLoad(){
+                                        const districtId = districtSelect.value;
+                                        const preselected = muniSelect.getAttribute('data-selected');
+                                        const hasOptions = muniSelect.options && muniSelect.options.length > 1; // >1 because of placeholder
+                                        if (districtId && (!hasOptions || preselected)) {
+                                            // show loading state during initial population
+                                            muniSelect.disabled = true;
+                                            muniSelect.innerHTML = '<option value="">Loading...</option>';
+                                            if (districtSpinner) districtSpinner.classList.remove('hidden');
+                                            fetch(`${apiUrl}?district_id=${districtId}`)
+                                                .then(r => r.json())
+                                                .then(data => {
+                                                    if (!data || !data.results) return;
+                                                    // rebuild options
+                                                    muniSelect.innerHTML = '<option value="">-- select municipality --</option>';
+                                                    for (const m of data.results) {
+                                                        const opt = document.createElement('option');
+                                                        opt.value = m.id;
+                                                        opt.textContent = m.name;
+                                                        if (preselected && opt.value === preselected) opt.selected = true;
+                                                        muniSelect.appendChild(opt);
+                                                    }
+                                                }).catch((e)=>{ console.error('Municipalities initial fetch failed', e); if (toast) { toast.textContent = 'Failed to load municipalities'; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3000); } }).finally(() => { if (districtSpinner) districtSpinner.classList.add('hidden'); muniSelect.disabled = false; });
+                                        }
+                                    })();
+                                });
+                                </script>
+
+            <button class="submit-btn">Save & Continue</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,223 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}FindMe — Job Portal{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/employer_dashboard.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <!-- Brand -->
+      <div class="brand">
+        <a href="{% url 'jobs:job_list' %}" class="brand-link">
+          <img src="{% static 'images/logo-placeholder.svg' %}" alt="FindMe" class="logo">
+          <span class="brand-text">FindMe</span>
+        </a>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="main-nav">
+        <a href="{% url 'homepage' %}">Home</a>
+        <a href="{% url 'jobs:job_list' %}">Search Jobs</a>
+        <a href="#">Trainings</a>
+        <a href="#">Blogs</a>
+      </nav>
+
+      <!-- Right Side Auth/Profile -->
+      <div class="nav-right">
+
+        {% if user.is_authenticated %}
+
+        <!-- Dashboard button -->
+        <a class="btn btn-outline" href="{% url 'users:dashboard' %}">Dashboard</a>
+        {% if user.is_staff %}
+        <a class="btn btn-outline" href="{% url 'admin-dashboard' %}">Admin</a>
+        {% endif %}
+
+        <!-- User Dropdown -->
+        <div class="user-menu">
+          <button class="user-btn" id="userMenuBtn">
+            <img src="{% static 'images/avatar-placeholder.svg' %}" class="user-avatar">
+            {{ user.first_name|default:"User" }}
+            <span class="arrow" id="arrowIcon">▼</span>
+          </button>
+
+          <div class="user-dropdown kumari-dropdown" id="userMenuDropdown">
+            <!-- Homepage -->
+            <a href="{% url 'homepage' %}" class="dropdown-item">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              <span>Homepage</span>
+            </a>
+
+            <!-- Dashboard -->
+            <a href="{% url 'users:dashboard' %}" class="dropdown-item">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              <span>Dashboard</span>
+            </a>
+
+            <!-- Profile -->
+            <a href="{% url 'users:profile' %}" class="dropdown-item">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Profile</span>
+            </a>
+
+            <!-- Settings -->
+            <a href="{% url 'users:settings' %}" class="dropdown-item">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24M1 12h6m6 0h6m-1.78 7.78l-4.24-4.24m-5.08-5.08l-4.24-4.24"/>
+              </svg>
+              <span>Settings</span>
+            </a>
+
+            <!-- Divider -->
+            <div class="dropdown-divider"></div>
+
+            <!-- Switch Account -->
+            <a href="{% url 'users:switch_account' %}" class="dropdown-item dropdown-switch-account switch-menu">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36M20.49 15a9 9 0 0 1-14.85 3.36"/>
+              </svg>
+              <span>Switch Account</span>
+            </a>
+
+            <!-- Log Out -->
+            <a href="{% url 'users:logout' %}" class="dropdown-item dropdown-logout">
+              <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+
+        {% else %}
+
+        <!-- Guest Buttons -->
+        <a class="btn" href="{% url 'users:login' %}">Sign in</a>
+        <a class="btn btn-primary" href="{% url 'users:register' %}">Register</a>
+
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {# Global messages (success/info/error) - appear under header #}
+  {% if messages %}
+  <div class="container" style="max-width:1100px;margin:12px auto 0;">
+    {% for message in messages %}
+      {% if 'success' in message.tags %}
+        <div role="status" aria-live="polite" style="background:#dcfce7;border-left:4px solid #16a34a;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+      {% elif 'error' in message.tags or 'danger' in message.tags %}
+        <div role="status" aria-live="polite" style="background:#fee2e2;border-left:4px solid #dc2626;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+      {% elif 'warning' in message.tags %}
+        <div role="status" aria-live="polite" style="background:#fff7ed;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+      {% else %}
+        <div role="status" aria-live="polite" style="background:#eef2ff;border-left:4px solid #4f46e5;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <img src="{% static 'images/logo-placeholder.svg' %}" alt="FindMe" class="footer-logo">
+        <p class="muted">FindMe — your trusted job portal in Nepal. Connect with top employers and find your dream job.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore Job</h4>
+        <ul class="footer-links">
+          <li><a href="#">Job Listing</a></li>
+          <li><a href="#">Jobs By City</a></li>
+          <li><a href="#">Jobs By Work Mode</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>For Jobseekers</h4>
+        <ul class="footer-links">
+          <li><a href="#">Search Jobs</a></li>
+          <li><a href="#">Jobseeker Account</a></li>
+          <li><a href="#">Read Careertips</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© {{ now.year }} FindMe. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dropdown Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const btn = document.getElementById("userMenuBtn");
+      const menu = document.getElementById("userMenuDropdown");
+      const arrow = document.getElementById("arrowIcon");
+
+      if (!btn || !menu) {
+        console.log("Dropdown elements not found");
+        return;
+      }
+
+      // Toggle dropdown on button click
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        menu.classList.toggle("open");
+        arrow.style.transform = menu.classList.contains("open") ? "rotate(180deg)" : "rotate(0deg)";
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", function (e) {
+        if (menu.classList.contains("open") && !btn.contains(e.target) && !menu.contains(e.target)) {
+          menu.classList.remove("open");
+          arrow.style.transform = "rotate(0deg)";
+        }
+      });
+
+      // Close menu on escape key
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && menu.classList.contains("open")) {
+          menu.classList.remove("open");
+          arrow.style.transform = "rotate(0deg)";
+        }
+      });
+    });
+  </script>
+
+</body>
+
+</html>

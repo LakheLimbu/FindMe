@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Additional Info — Profile Setup{% endblock %}
+
+{% block content %}
+	<section class="profile-step">
+		<h2>Additional Information</h2>
+		<form method="post" action="">
+			{% csrf_token %}
+			{% if form %}
+				{{ form.non_field_errors }}
+				{% for field in form %}
+					<div class="form-row">
+						{{ field.label_tag }}
+						{{ field }}
+						{% if field.errors %}
+							<div class="field-errors">{{ field.errors }}</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			{% else %}
+				<div class="form-row">
+					<label for="id_skills">Key skills</label>
+					<input type="text" id="id_skills" name="skills" placeholder="Comma separated skills" value="">
+				</div>
+
+				<div class="form-row">
+					<label for="id_bio">Short bio</label>
+					<textarea id="id_bio" name="bio" rows="4"></textarea>
+				</div>
+			{% endif %}
+
+			<button type="submit" class="btn btn-primary">Finish</button>
+		</form>
+	</section>
+{% endblock %}

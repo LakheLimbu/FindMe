@@ -1,0 +1,29 @@
+{% extends 'users/dashboard_layout.html' %}
+{% block title %}Additional Info - Candidate{% endblock %}
+{% block content %}
+  <h2 class="dashboard-h2">Additional Information</h2>
+  <p class="dashboard-desc">Add skills, certifications, languages, and links to complete your profile.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+      <div style="grid-column:1/-1">
+        <label class="field-label">Skills</label>
+        <input class="dashboard-input" type="text" name="skills" value="{{ form.skills.value|default_if_none:'' }}" placeholder="Comma separated skills">
+        {% if form.skills.errors %}<div class="field-error">{{ form.skills.errors.as_text }}</div>{% endif %}
+      </div>
+
+      <div style="grid-column:1/-1">
+        <label class="field-label">Bio</label>
+        <textarea class="dashboard-textarea" name="bio" rows="5">{{ form.bio.value|default_if_none:'' }}</textarea>
+        {% if form.bio.errors %}<div class="field-error">{{ form.bio.errors.as_text }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="dashboard-btn secondary" href="#">Back</a>
+      <button class="dashboard-btn" type="submit">Save & Finish</button>
+    </div>
+  </form>
+
+{% endblock %}

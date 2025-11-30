@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Login - FindMe{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  <style>
+    /* Engaging Kumari Job Style Enhancements */
+    .auth-wrapper {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background shapes */
+    .auth-wrapper::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -100px;
+      left: -100px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .auth-wrapper::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      bottom: -50px;
+      right: -50px;
+      animation: float 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(30px);
+      }
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 40px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 1;
+      animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .auth-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .auth-title {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    .auth-subtitle {
+      font-size: 15px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    /* Form enhancements */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #333;
+      background: #f9fafb;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #999;
+    }
+
+    .input-wrapper input:focus {
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+      outline: none;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      font-size: 18px;
+      color: #999;
+      transition: color 0.3s ease;
+    }
+
+    .input-wrapper input:focus ~ .input-icon {
+      color: #667eea;
+    }
+
+    /* Checkbox styling */
+    .form-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .form-checkbox input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .form-checkbox label {
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    /* Button styling */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 24px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Error messages */
+    .form-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px 14px;
+      background: #fee;
+      border: 1px solid #fcc;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #c33;
+      font-weight: 500;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Field error */
+    .field-error {
+      display: block;
+      color: #e74c3c;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Footer */
+    .auth-footer {
+      margin-top: 30px;
+      padding-top: 24px;
+      border-top: 2px solid #f0f0f0;
+      text-align: center;
+    }
+
+    .auth-footer p {
+      margin: 12px 0;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .auth-footer a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      border-bottom: 2px solid transparent;
+    }
+
+    .auth-footer a:hover {
+      color: #764ba2;
+      border-bottom-color: #764ba2;
+    }
+
+    /* Responsive */
+    @media (max-width: 540px) {
+      .auth-wrapper::before {
+        width: 250px;
+        height: 250px;
+        top: -50px;
+        left: -50px;
+      }
+
+      .auth-wrapper::after {
+        width: 200px;
+        height: 200px;
+      }
+
+      .auth-card {
+        padding: 30px;
+        margin: 20px;
+      }
+
+      .auth-title {
+        font-size: 24px;
+      }
+
+      .auth-subtitle {
+        font-size: 14px;
+      }
+
+      .input-wrapper input {
+        padding: 12px 14px 12px 40px;
+        font-size: 16px;
+      }
+
+      .btn-primary {
+        padding: 12px 20px;
+      }
+    }
+  </style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">FM</div>
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-subtitle">Sign in to your FindMe account</p>
+    </div>
+
+    {% if messages %}
+      <div class="mt-lg mb-lg">
+        {% for message in messages %}
+          <div class="form-error">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+      
+      {% for field in form %}
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="form-group">
+            <div class="form-checkbox">
+              {{ field }}
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+            {% if field.errors %}
+              <span class="field-error">
+                {% for error in field.errors %}{{ error }}{% endfor %}
+              </span>
+            {% endif %}
+          </div>
+        {% elif field.field.widget.input_type != 'hidden' %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="input-wrapper">
+              {{ field }}
+              {% if field.name == 'email' %}
+                <span class="input-icon">✉️</span>
+              {% elif field.name == 'password' %}
+                <span class="input-icon">🔒</span>
+              {% endif %}
+            </div>
+            {% if field.help_text %}
+              <span class="field-helper">{{ field.help_text|safe }}</span>
+            {% endif %}
+            {% if field.errors %}
+              <span class="field-error">
+                {% for error in field.errors %}{{ error }}{% endfor %}
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      <p><a href="{% url 'users:forgot_password' %}">Forgot your password?</a></p>
+      <p>Don't have an account? <a href="{% url 'users:register' %}">Create one</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

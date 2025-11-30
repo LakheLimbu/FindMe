@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ assessment.title }}</h2>
+<p>{{ assessment.description }}</p>
+<form method="post">{% csrf_token %}
+  {% for q in questions %}
+    <div class="question">
+      <p><strong>Q{{ forloop.counter }}.</strong> {{ q.text }}</p>
+      {% for choice in q.choices %}
+        <label><input type="radio" name="question_{{ q.pk }}" value="{{ forloop.counter0 }}"> {{ choice }}</label><br>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn" type="submit">Submit</button>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Job Archived — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px; margin:48px auto;">
+  <div style="background:#fff; padding:28px; border-radius:12px; box-shadow:0 12px 30px rgba(2,6,23,0.06);">
+    <h1 style="margin:0 0 8px; font-size:20px;">{{ job.title }}</h1>
+    <p style="margin:0 0 16px; color:#6b7280;">{{ job.company }}</p>
+
+    <div style="display:flex; gap:16px; align-items:center; margin-bottom:18px;">
+      <div style="color:#ef4444; font-weight:700;">This job is no longer available</div>
+      <div style="color:#6b7280;">(posted {{ job.created_at|date:"M j, Y" }})</div>
+    </div>
+
+    <p style="color:#374151; margin-bottom:18px;">The employer has removed or archived this job posting. You can browse other open positions or contact the employer if you already applied.</p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="{% url 'jobs:job_list' %}">Browse Open Jobs</a>
+      {% if job.posted_by %}
+        <a class="btn btn-outline" href="{% url 'jobs:employer_repos' username=job.posted_by.username %}">View Employer</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

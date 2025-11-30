@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Assessments</h2>
+<ul>
+  {% for a in assessments %}
+    <li>
+      <strong>{{ a.title }}</strong> - {{ a.description }}
+      {% if request.user.is_authenticated %}
+        <a href="/assessments/{{ a.pk }}/take/" class="btn">Take</a>
+      {% else %}
+        <a href="/login/">Login to take</a>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>No assessments available.</li>
+  {% endfor %}
+<ul>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container">
+  <h2>Profile</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="card"><p class="muted">{{ form.non_field_errors }}</p></div>
+    {% endif %}
+    <div>
+      {{ form.full_name.label_tag }}
+      {{ form.full_name }}
+      {% if form.full_name.errors %}
+        <div class="muted">{{ form.full_name.errors }}</div>
+      {% endif %}
+    </div>
+    <div>
+      {{ form.github_username.label_tag }}
+      {{ form.github_username }}
+      <small class="muted">Add your public GitHub username to let employers view your repos.</small>
+      {% if form.github_username.errors %}
+        <div class="muted">{{ form.github_username.errors }}</div>
+      {% endif %}
+    </div>
+    <div style="margin-top:8px;">
+      {% if user.github_username %}
+        <p class="muted">Linked GitHub username: <strong>{{ user.github_username }}</strong></p>
+      {% endif %}
+      {# OAuth social linking disabled - requires social_django package #}
+      {# <a class="btn btn-outline" href="{% url 'social:begin' 'github' %}?next={{ request.path }}">Link GitHub account (OAuth)</a> #}
+    </div>
+    {% if social_accounts %}
+      <div class="card" style="margin-top:12px;">
+        <h3>Connected accounts</h3>
+        <ul style="list-style:none;padding:0;margin:0;">
+          {% for sa in social_accounts %}
+            <li class="small-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <strong>{{ sa.provider|capfirst }}</strong>
+                <div class="muted">UID: {{ sa.uid }}</div>
+              </div>
+              <div>
+                <form method="post" action="{% url 'unlink_social' sa.provider %}">{% csrf_token %}
+                  <button type="submit" class="btn btn-outline">Unlink</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <button type="submit" class="btn">Save</button>
+  </form>
+</div>
+{% endblock %}

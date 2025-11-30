@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Personal Details — Profile Setup{% endblock %}
+
+{% block content %}
+	<section class="profile-step">
+		<h2>Personal Details</h2>
+		<form method="post" action="">
+			{% csrf_token %}
+			{% if form %}
+				{{ form.non_field_errors }}
+				{% for field in form %}
+					<div class="form-row">
+						{{ field.label_tag }}
+						{{ field }}
+						{% if field.errors %}
+							<div class="field-errors">{{ field.errors }}</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			{% else %}
+				<div class="form-row">
+					<label for="id_first_name">First name</label>
+					<input type="text" id="id_first_name" name="first_name" value="{{ user.first_name }}">
+				</div>
+
+				<div class="form-row">
+					<label for="id_last_name">Last name</label>
+					<input type="text" id="id_last_name" name="last_name" value="{{ user.last_name }}">
+				</div>
+
+				<div class="form-row">
+					<label for="id_phone">Phone</label>
+					<input type="text" id="id_phone" name="phone" value="{{ user.profile.phone|default_if_none:'' }}">
+				</div>
+			{% endif %}
+
+			<button type="submit" class="btn btn-primary">Save and continue</button>
+		</form>
+	</section>
+		<script>
+		document.addEventListener('DOMContentLoaded', function(){
+		const districtSelect = document.querySelector('select[name="district"]');
+		const muniSelect = document.querySelector('select[name="municipality"]');
+		if (!districtSelect || !muniSelect) return;
+		const apiUrl = "{% url 'users:api_municipalities' %}";			districtSelect.addEventListener('change', function(){
+				const districtId = this.value;
+				muniSelect.innerHTML = '<option value="">-- select municipality --</option>';
+				if (!districtId) return;
+				// show loading
+				muniSelect.disabled = true;
+				muniSelect.innerHTML = '<option value="">Loading...</option>';
+				fetch(`${apiUrl}?district_id=${districtId}`)
+					.then(r => r.json())
+					.then(data => {
+						if (!data || !data.results) return;
+						muniSelect.innerHTML = '<option value="">-- select municipality --</option>';
+						for (const m of data.results) {
+							const opt = document.createElement('option');
+							opt.value = m.id;
+							opt.textContent = m.name;
+							muniSelect.appendChild(opt);
+						}
+						const preselected = muniSelect.getAttribute('data-selected');
+						if (preselected) {
+							for (const opt of muniSelect.options) {
+								if (opt.value === preselected) { opt.selected = true; break; }
+							}
+						}
+					}).catch(()=>{}).finally(()=>{ muniSelect.disabled = false; });
+			});
+
+			// initial load
+			(function(){
+				const districtId = districtSelect.value;
+				const preselected = muniSelect.getAttribute('data-selected');
+				const hasOptions = muniSelect.options && muniSelect.options.length > 1;
+				if (districtId && (!hasOptions || preselected)) {
+					muniSelect.disabled = true;
+					muniSelect.innerHTML = '<option value="">Loading...</option>';
+					fetch(`${apiUrl}?district_id=${districtId}`)
+						.then(r => r.json())
+						.then(data => {
+							if (!data || !data.results) return;
+							muniSelect.innerHTML = '<option value="">-- select municipality --</option>';
+							for (const m of data.results) {
+								const opt = document.createElement('option');
+								opt.value = m.id;
+								opt.textContent = m.name;
+								if (preselected && opt.value === preselected) opt.selected = true;
+								muniSelect.appendChild(opt);
+							}
+						}).catch(()=>{}).finally(()=>{ muniSelect.disabled = false; });
+				}
+			})();
+		});
+		</script>
+{% endblock %}

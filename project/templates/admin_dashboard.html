@@ -1,0 +1,206 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard — FindMe</title>
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <h1>FindMe Admin</h1>
+          <div class="muted" style="font-size:12px">Job Portal Admin</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="navigation" aria-label="Main Menu">
+        <a href="#" class="active" aria-current="page">Dashboard</a>
+        <a href="#">Manage Users</a>
+        <a href="#">Manage Employers</a>
+        <a href="#">Job Approvals</a>
+        <a href="#">Applications</a>
+        <div class="section-title">Content</div>
+        <a href="#">Categories & Industries</a>
+        <a href="#">Reports & Analytics</a>
+        <a href="#">Platform Settings</a>
+        <div style="flex:1"></div>
+        <a href="#" style="color:#ef4444">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle icon-btn" id="menuToggle" aria-label="Toggle menu">☰</button>
+          <div class="search" role="search">
+            <input type="search" placeholder="Search jobs, companies, users..." aria-label="Search" />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" title="Notifications" aria-label="Notifications">🔔</button>
+
+          <div class="profile" id="profile">
+            <button class="profile-btn" id="profileBtn" aria-label="Admin profile menu">
+              <div style="text-align:right">
+                <div style="font-size:13px;font-weight:700">Admin</div>
+                <div style="font-size:12px;color:var(--muted)">Super Admin</div>
+              </div>
+              <div class="avatar">A</div>
+            </button>
+
+            <div class="profile-dropdown" id="profileDropdown" role="menu" aria-hidden="true">
+              <a href="#">Profile</a>
+              <a href="#">Settings</a>
+              
+              {% if other_staff %}
+              <div style="border-top:1px solid #e5e7eb;margin:6px 0;padding:6px 0">
+                <div style="font-size:11px;color:var(--muted);text-transform:uppercase;padding:4px 10px;font-weight:600">Switch Account</div>
+                {% for staff_user in other_staff %}
+                <a href="{% url 'admin-switch-account' staff_user.id %}" style="font-size:13px;padding:8px 10px">{{ staff_user.email }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              
+              <a href="#" style="color:#ef4444">Logout</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Messages (show success/info after approve/reject) #}
+      {% if messages %}
+      <div style="max-width:var(--max-width);margin:12px 0;">
+        {% for message in messages %}
+          {% if 'success' in message.tags %}
+            <div role="status" aria-live="polite" style="background:#dcfce7;border-left:4px solid #16a34a;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+          {% elif 'error' in message.tags or 'danger' in message.tags %}
+            <div role="status" aria-live="polite" style="background:#fee2e2;border-left:4px solid #dc2626;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+          {% elif 'warning' in message.tags %}
+            <div role="status" aria-live="polite" style="background:#fff7ed;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+          {% else %}
+            <div role="status" aria-live="polite" style="background:#eef2ff;border-left:4px solid #4f46e5;padding:10px 14px;border-radius:8px;margin-bottom:8px;">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="header">
+        <div>
+          <h2>Dashboard</h2>
+          <div class="muted">Overview of activity and recent items</div>
+        </div>
+        <div class="muted">{{ today|default:"" }}</div>
+      </div>
+
+      <section class="stats-grid" aria-label="Statistics">
+        <div class="stats-card">
+          <div class="left">
+            <div class="label">Total Users</div>
+            <div class="value">{{ total_users }}</div>
+          </div>
+          <div class="stats-badge">U</div>
+        </div>
+
+        <div class="stats-card">
+          <div class="left">
+            <div class="label">Total Employers</div>
+            <div class="value">{{ total_employers }}</div>
+          </div>
+          <div class="stats-badge">E</div>
+        </div>
+
+        <div class="stats-card">
+          <div class="left">
+            <div class="label">Jobs Posted</div>
+            <div class="value">{{ jobs_count }}</div>
+          </div>
+          <div class="stats-badge">J</div>
+        </div>
+
+        <div class="stats-card">
+          <div class="left">
+            <div class="label">Pending Approvals</div>
+            <div class="value">{{ pending_count }}</div>
+          </div>
+          <div class="stats-badge">P</div>
+        </div>
+      </section>
+
+      <section style="display:grid;grid-template-columns:2fr 1fr;gap:16px;max-width:var(--max-width)">
+        <div>
+          <div class="table-section" aria-labelledby="queueTitle">
+            <h3 id="queueTitle">Job Approval Queue</h3>
+            <div class="table-wrap" role="table" aria-label="Job Approval Queue Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job title</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Posted date</th>
+                    <th style="text-align:right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if pending_jobs %}
+                    {% for job in pending_jobs %}
+                      <tr>
+                        <td>{{ job.title }}</td>
+                        <td>{{ job.company }}</td>
+                        <td>{% if job.is_active %}<span class="status published">Active</span>{% else %}<span class="status pending">Pending</span>{% endif %}</td>
+                        <td>{{ job.created_at|date:"Y-m-d" }}</td>
+                        <td style="text-align:right">
+                          <form method="post" action="{% url 'jobs:admin_approve_job' job.id %}" class="admin-action-form" data-action="approve" data-job-id="{{ job.id }}" style="display:inline">{% csrf_token %}
+                            <button class="btn-approve" type="submit">Approve</button>
+                          </form>
+                          <form method="post" action="{% url 'jobs:admin_reject_job' job.id %}" class="admin-action-form" data-action="reject" data-job-id="{{ job.id }}" style="display:inline;margin-left:8px">{% csrf_token %}
+                            <button class="btn-reject" type="submit">Reject</button>
+                          </form>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td colspan="5" style="text-align:center;padding:20px">No pending jobs found.</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="footer-note">Showing 1–3 of 42 pending jobs</div>
+        </div>
+
+        <aside>
+          <div class="analytics" aria-hidden="true">
+            <div>
+              <div style="font-weight:700;margin-bottom:8px">Weekly Analytics</div>
+              <div style="max-width:230px" class="muted">Placeholder for chart. Replace with charts (Chart.js / ApexCharts) in production.</div>
+            </div>
+          </div>
+
+          <div style="height:16px"></div>
+
+          <div class="table-section">
+            <h3>Quick Stats</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <div style="display:flex;justify-content:space-between"><div class="muted">New signups (7d)</div><div style="font-weight:700">340</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Applications (7d)</div><div style="font-weight:700">1,102</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Active jobs</div><div style="font-weight:700">3,120</div></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <div style="height:40px"></div>
+    </main>
+  </div>
+
+  <script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

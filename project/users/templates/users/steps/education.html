@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Education — Profile Setup{% endblock %}
+
+{% block content %}
+	<section class="profile-step">
+		<h2>Education</h2>
+		{% now "Y-m-d" as today %}
+			<form method="post" action="" onsubmit="return prepareGradYearStep();">
+			{% csrf_token %}
+			{% if form %}
+				{{ form.non_field_errors }}
+				{% for field in form %}
+					<div class="form-row">
+						{{ field.label_tag }}
+						{{ field }}
+						{% if field.errors %}
+							<div class="field-errors">{{ field.errors }}</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			{% else %}
+				<div class="form-row">
+					<label for="id_institution">Institution</label>
+					<input type="text" id="id_institution" name="institution" value="">
+				</div>
+
+				<div class="form-row">
+					<label for="id_degree">Degree</label>
+					<input type="text" id="id_degree" name="degree" value="">
+				</div>
+
+					<div class="form-row">
+						<label for="id_graduation_date">Graduation date</label>
+						<input type="date" id="id_graduation_date" name="graduation_date" max="{{ today }}">
+						<input type="hidden" id="id_year_graduated" name="year_graduated" value="">
+						<div id="id_graduation_date_error" class="field-errors" style="display:none"></div>
+					</div>
+			{% endif %}
+
+			<button type="submit" class="btn btn-primary">Save and continue</button>
+		</form>
+	</section>
+<script>
+function prepareGradYearStep(){
+	const dateInput = document.getElementById('id_graduation_date');
+	const hidden = document.getElementById('id_year_graduated');
+	const err = document.getElementById('id_graduation_date_error');
+	if(err){ err.style.display='none'; err.textContent=''; }
+	if(dateInput){ dateInput.classList.remove('input-error'); }
+	if(dateInput && dateInput.value){
+		const sel = new Date(dateInput.value + 'T00:00:00');
+		const today = new Date(); today.setHours(0,0,0,0);
+		sel.setHours(0,0,0,0);
+		if(sel > today){
+			if(err){ err.textContent='Graduation date cannot be in the future.'; err.style.display='block'; }
+			if(dateInput){ dateInput.classList.add('input-error'); dateInput.focus(); }
+			return false;
+		}
+		hidden.value = sel.getFullYear();
+	} else {
+		hidden.value = '';
+	}
+	return true;
+}
+</script>
+{% endblock %}

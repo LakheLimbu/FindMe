@@ -1,32 +1,95 @@
-# FindMe Frontend - Modern Job Portal UI
+<div align="center">
+  <h1>FindMe Frontend</h1>
+  <p><strong>A modern job portal UI built with Next.js 14, TypeScript, and Tailwind CSS.</strong></p>
 
-A polished, interactive React-based frontend for the FindMe job portal, inspired by KumariJob design with modern TypeScript, Tailwind CSS, and Next.js.
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js">
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+    <img src="https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind">
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React">
+    <img src="https://img.shields.io/badge/Zustand-State_Management-FF6B35?style=flat-square" alt="Zustand">
+  </p>
 
-## Features
+  <p>
+    <a href="#overview">Overview</a> •
+    <a href="#tech-stack">Tech Stack</a> •
+    <a href="#quick-start">Quick Start</a> •
+    <a href="#project-structure">Structure</a> •
+    <a href="#api-integration">API</a> •
+    <a href="#deployment">Deployment</a>
+  </p>
+</div>
 
-✨ **Modern Design**
-- Clean, professional UI matching KumariJob standards
-- Responsive design for mobile, tablet, and desktop
-- Smooth animations and transitions
-- Dark mode ready
+---
 
-🎯 **Key Features**
-- Advanced job search and filtering
-- Hero section with dual input search (job title & location)
-- Featured jobs showcase
-- Company profiles
-- Job cards with detailed information
-- Responsive navigation
-- Mobile-friendly footer
+## Overview
 
-⚡ **Technical Stack**
-- **Framework**: Next.js 14 (React 18)
-- **Styling**: Tailwind CSS 3
-- **Language**: TypeScript
-- **Icons**: React Icons
-- **API Client**: Axios
-- **State Management**: Zustand (ready for implementation)
-- **Animation**: Framer Motion (ready for implementation)
+FindMe is a full-stack job portal frontend designed to connect job seekers with employers. The UI features a dual-input hero search (job title + location), company profiles, job cards with detailed metadata, and a responsive layout that works across mobile, tablet, and desktop.
+
+The frontend connects to a Django REST API backend and is built for production deployment on Vercel or Docker.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS 3 |
+| Icons | React Icons |
+| HTTP Client | Axios |
+| State Management | Zustand |
+| Animation | Framer Motion |
+| Deployment | Vercel / Docker |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 18+
+- npm or yarn
+
+### Installation
+
+```bash
+# 1. Navigate to frontend directory
+cd frontend
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env.local
+# Edit .env.local and set your API URL
+```
+
+**.env.local**
+```env
+# Development
+NEXT_PUBLIC_API_URL=http://localhost:8000
+
+# Production
+# NEXT_PUBLIC_API_URL=https://your-django-api-url.com
+```
+
+```bash
+# 4. Start development server
+npm run dev
+```
+
+Visit `http://localhost:3000`
+
+### Production Build
+
+```bash
+npm run build
+npm start
+```
+
+---
 
 ## Project Structure
 
@@ -34,153 +97,70 @@ A polished, interactive React-based frontend for the FindMe job portal, inspired
 frontend/
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx          # Root layout
-│   │   ├── page.tsx            # Home page
-│   │   ├── globals.css         # Global styles
-│   │   └── (other pages)
+│   │   ├── layout.tsx           # Root layout with fonts and metadata
+│   │   ├── page.tsx             # Home page
+│   │   ├── globals.css          # Global styles
+│   │   └── (routes)/            # Additional pages
 │   ├── components/
-│   │   ├── Header.tsx          # Navigation header
-│   │   ├── Footer.tsx          # Footer
-│   │   ├── SearchHero.tsx      # Hero search section
-│   │   ├── JobCard.tsx         # Job listing card
+│   │   ├── Header.tsx           # Navigation with auth state
+│   │   ├── Footer.tsx           # Footer with links
+│   │   ├── SearchHero.tsx       # Dual-input hero search section
+│   │   ├── JobCard.tsx          # Reusable job listing card
 │   │   └── (other components)
 │   └── lib/
-│       └── api.ts             # API client configuration
-├── public/                      # Static assets
-├── next.config.js              # Next.js configuration
-├── tailwind.config.ts          # Tailwind configuration
-├── tsconfig.json               # TypeScript configuration
+│       └── api.ts               # Axios client + endpoint helpers
+├── public/                       # Static assets
+├── next.config.js               # Next.js config
+├── tailwind.config.ts           # Tailwind theme config
+├── tsconfig.json                # TypeScript config
 └── package.json
-
 ```
 
-## Setup & Installation
-
-### 1. Install Dependencies
-
-```bash
-cd frontend
-npm install
-# or
-yarn install
-```
-
-### 2. Configure Environment Variables
-
-Create a `.env.local` file in the frontend directory:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-If deploying to production:
-```env
-NEXT_PUBLIC_API_URL=https://your-django-api-url.com
-```
-
-### 3. Start Development Server
-
-```bash
-npm run dev
-# or
-yarn dev
-```
-
-The application will be available at `http://localhost:3000`
-
-### 4. Build for Production
-
-```bash
-npm run build
-npm start
-# or
-yarn build
-yarn start
-```
+---
 
 ## API Integration
 
-### Connecting to Django Backend
+This frontend consumes a Django REST Framework backend. All API calls are centralized in `src/lib/api.ts`.
 
-The frontend is configured to work with your Django backend. Update the API URL in `.env.local`:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-### Available API Endpoints (Expected)
-
-The following endpoints should be available in your Django backend:
+### Endpoints
 
 **Jobs**
-- `GET /api/jobs/` - List all jobs
-- `GET /api/jobs/{id}/` - Get job details
-- `GET /api/jobs/search/` - Search jobs
-- `GET /api/jobs/filter/` - Filter jobs
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/jobs/` | List all jobs |
+| GET | `/api/jobs/<id>/` | Job detail |
+| GET | `/api/jobs/search/` | Search jobs |
+| GET | `/api/jobs/filter/` | Filter jobs |
 
 **Authentication**
-- `POST /api/auth/register/` - User registration
-- `POST /api/auth/login/` - User login
-- `POST /api/auth/logout/` - User logout
-- `GET /api/auth/user/` - Get current user
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register/` | Register user |
+| POST | `/api/auth/login/` | Login |
+| POST | `/api/auth/logout/` | Logout |
+| GET | `/api/auth/user/` | Current user |
 
 **Employers**
-- `GET /api/employers/` - List employers
-- `GET /api/employers/{id}/` - Get employer details
-- `GET /api/employers/{id}/jobs/` - Get employer's jobs
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/employers/` | List employers |
+| GET | `/api/employers/<id>/` | Employer detail |
+| GET | `/api/employers/<id>/jobs/` | Employer's job listings |
 
 **Applications**
-- `POST /api/applications/` - Submit job application
-- `GET /api/applications/my-applications/` - Get user's applications
 
-See `src/lib/api.ts` for the complete API client configuration.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/applications/` | Submit application |
+| GET | `/api/applications/my-applications/` | User's applications |
 
-## Pages to Create (In Progress)
-
-### Completed
-- ✅ Home page with hero search and featured jobs
-- ✅ Header with navigation
-- ✅ Footer with company info
-
-### In Development
-- Jobs listing page with filters
-- Job details page
-- Company profile page
-- User authentication (login/register)
-- User dashboard
-- Job application tracking
-- Search results page
-- Training programs page
-- Blog/Career tips page
-
-## Customization
-
-### Colors
-
-Edit `tailwind.config.ts` to change the color scheme:
-
-```ts
-colors: {
-  primary: {
-    600: '#0284c7',  // Change to your brand color
-  },
-}
-```
-
-### Fonts
-
-The project uses:
-- **Body**: Inter (system sans-serif)
-- **Display**: Poppins (headings)
-
-Edit `src/app/layout.tsx` to change fonts.
-
-### Content
-
-Replace mock data in components with real API calls. Example:
+### Connecting Mock Data to Real API
 
 ```typescript
-// In src/app/page.tsx
+// src/app/page.tsx
 useEffect(() => {
   jobsAPI.getAll({ featured: true })
     .then(res => setFeaturedJobs(res.data))
@@ -188,54 +168,52 @@ useEffect(() => {
 }, []);
 ```
 
-## Responsive Breakpoints
+---
 
-- **Mobile**: < 640px
-- **Tablet**: 640px - 1024px
-- **Desktop**: > 1024px
+## Pages
 
-All components are mobile-first and tested on various screen sizes.
+| Page | Status |
+|------|--------|
+| Home (hero search + featured jobs) | Done |
+| Header + Footer | Done |
+| Job listings with filters | In progress |
+| Job detail page | In progress |
+| Company profile | In progress |
+| Login / Register | In progress |
+| User dashboard | In progress |
+| Application tracker | In progress |
+| Search results | In progress |
 
-## Performance Optimization
+---
 
-- Next.js automatic code splitting
-- Image optimization (configured for remote images)
-- CSS-in-JS with Tailwind for minimal CSS
-- Server-side rendering for SEO
+## Customization
 
-## Browser Support
+### Brand Colors
 
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
+Edit `tailwind.config.ts`:
 
-## Development Tips
+```ts
+colors: {
+  primary: {
+    600: '#0284c7',  // Replace with your brand color
+  },
+}
+```
 
-### Add New Page
+### Fonts
 
-1. Create a new folder in `src/app/` with `page.tsx`
-2. Follow the same pattern as existing pages
-3. Use the `Header` and `Footer` components
+Current setup in `src/app/layout.tsx`:
 
-### Add New Component
+- Body: Inter
+- Display: Poppins
 
-1. Create in `src/components/`
-2. Use TypeScript with proper typing
-3. Follow the existing component structure
-4. Make it reusable and responsive
+Replace the Google Fonts import to change both.
 
-### Styling Guidelines
-
-- Use Tailwind classes for styling
-- Use custom CSS in `globals.css` for global styles
-- Avoid inline styles
-- Use semantic HTML
+---
 
 ## Deployment
 
-### Vercel (Recommended for Next.js)
+### Vercel (Recommended)
 
 ```bash
 npm install -g vercel
@@ -243,9 +221,9 @@ vercel login
 vercel
 ```
 
-### Docker
+Set `NEXT_PUBLIC_API_URL` in your Vercel project environment settings.
 
-Create a `Dockerfile`:
+### Docker
 
 ```dockerfile
 FROM node:18-alpine
@@ -258,35 +236,31 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
-Build and run:
 ```bash
 docker build -t findme-frontend .
 docker run -p 3000:3000 findme-frontend
 ```
 
+---
+
 ## Troubleshooting
 
-### Port 3000 already in use
+**Port 3000 already in use**
 
 ```bash
-# On Windows
+# Mac / Linux
+lsof -ti:3000 | xargs kill -9
+
+# Windows
 netstat -ano | findstr :3000
 taskkill /PID <PID> /F
-
-# On Mac/Linux
-lsof -ti:3000 | xargs kill -9
 ```
 
-### CORS errors when connecting to Django
-
-Ensure Django has CORS properly configured:
+**CORS errors from Django backend**
 
 ```python
 # settings.py
-INSTALLED_APPS = [
-    ...
-    'corsheaders',
-]
+INSTALLED_APPS = [..., 'corsheaders']
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -295,33 +269,40 @@ MIDDLEWARE = [
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000',
-    'http://127.0.0.1:3000',
 ]
 ```
 
-### Environment variables not loading
+**Environment variables not loading**
 
-- Restart the dev server after changing `.env.local`
-- Variables must start with `NEXT_PUBLIC_` to be available in the browser
-- Check that `.env.local` is in the `frontend/` directory (not root)
-
-## Contributing
-
-1. Follow the existing code style
-2. Use TypeScript for new code
-3. Create responsive components
-4. Test on mobile devices
-5. Update this README if adding major features
-
-## License
-
-Same as the main FindMe project
-
-## Support
-
-For issues or questions, please contact the development team or open an issue on the project repository.
+- Restart the dev server after editing `.env.local`
+- All browser-accessible variables must be prefixed with `NEXT_PUBLIC_`
+- Confirm `.env.local` is inside `frontend/`, not the project root
 
 ---
 
-**Last Updated**: November 2025
-**Version**: 1.0.0
+## Contributing
+
+```bash
+# Branch naming
+git checkout -b feature/your-feature-name
+
+# Commit format
+git commit -m "feat: describe what you added"
+
+# Before opening a PR
+- Use TypeScript for all new code
+- Test on mobile viewport
+- Keep components reusable and typed
+```
+
+---
+
+## License
+
+Same as the main FindMe project.
+
+---
+
+<div align="center">
+  <p>Part of the <strong>FindMe</strong> project &nbsp;|&nbsp; Frontend v1.0.0</p>
+</div>
